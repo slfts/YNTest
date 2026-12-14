@@ -26,7 +26,7 @@ function getUniqueRandoms(count, min, max){
 
 function generate() {
     let size = 5;
-    let language = "English";
+    let language = "French";
     let lowerBound = 0;
     let upperBound = 2000;
 
