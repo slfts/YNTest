@@ -1,7 +1,9 @@
+import csv from "jquery-csv";
+import nspell from "nspell";
+
 const textarea = document.querySelector('textarea');
 const generateButton = document.getElementById('generateButton');
 const todoContainer = document.querySelector('.todoContainer');
-
 
 let testWords = [];
 
@@ -26,7 +28,7 @@ function getUniqueRandoms(count, min, max){
 
 function generate() {
     let size = 5;
-    let language = "French";
+    let language = "Spanish";
     let lowerBound = 0;
     let upperBound = 100;
 
@@ -35,9 +37,9 @@ function generate() {
    fetch(`data/${language}_frequency_list.csv`)
         .then(response => response.text())
         .then(csvText => {
-            let frequencyList = $.csv.toObjects(csvText);
+            let frequencyList = csv.toObjects(csvText);
             let randomIndexes = getUniqueRandoms(size, lowerBound, upperBound-1);
-            for (x=0; x < size; x++){
+            for (let x=0; x < size; x++){
                 testWords[x] = frequencyList[randomIndexes[x]].ngram;
             }
             console.log(testWords);
@@ -46,7 +48,7 @@ function generate() {
 
 
     // todoList.push(todo);
-    // console.log('Added todo: ', textarea.value);
+    console.log("generated");
     // textarea.value = '';
     // updateUI();
 

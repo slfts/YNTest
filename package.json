@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "jquery": "^4.1.0",
+    "jquery-csv": "^1.0.40",
+    "nspell": "^2.1.5"
+  },
+  "scripts": {
+    "dev": "vite"
+  },
+  "devDependencies": {
+    "vite": "^8.4.3"
+  }
+}
