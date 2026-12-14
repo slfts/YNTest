@@ -28,7 +28,7 @@ function generate() {
     let size = 5;
     let language = "French";
     let lowerBound = 0;
-    let upperBound = 2000;
+    let upperBound = 100;
 
     let PNWNumber = size/3;
 
