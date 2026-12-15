@@ -1,9 +1,21 @@
 import csv from "jquery-csv";
 import nspell from "nspell";
 
-const textarea = document.querySelector('textarea');
+const en_aff = await (await fetch("data/dicts/en_US.aff")).text();
+const en_dic = await (await fetch("data/dicts/en_US.dic")).text();
+const es_aff = await (await fetch("data/dicts/es_ES.aff")).text();
+const es_dic = await (await fetch("data/dicts/es_ES.dic")).text();
+const fr_aff = await (await fetch("data/dicts/fr.aff")).text();
+const fr_dic = await (await fetch("data/dicts/fr.dic")).text();
+
+const EnglishDict = nspell(en_aff, en_dic);
+const SpanishDict = nspell(es_aff, es_dic);
+const FrenchDict = nspell(fr_aff, fr_dic);
+
+
 const generateButton = document.getElementById('generateButton');
 const todoContainer = document.querySelector('.todoContainer');
+
 
 let testWords = [];
 
@@ -30,25 +42,26 @@ function generate() {
     let size = 5;
     let language = "Spanish";
     let lowerBound = 0;
-    let upperBound = 100;
+    let upperBound = 2000;
 
     let PNWNumber = size/3;
+    let PNWIndexes = [];
 
    fetch(`data/${language}_frequency_list.csv`)
         .then(response => response.text())
         .then(csvText => {
             let frequencyList = csv.toObjects(csvText);
-            let randomIndexes = getUniqueRandoms(size, lowerBound, upperBound-1);
+            PNWIndexes = getUniqueRandoms(size, lowerBound, upperBound-1);
             for (let x=0; x < size; x++){
-                testWords[x] = frequencyList[randomIndexes[x]].ngram;
+                testWords[x] = frequencyList[PNWIndexes[x]].ngram;
             }
             console.log(testWords);
+            console.log(testWords[0] + ": " + SpanishDict.correct(testWords[0]));
             })
         .catch(err => console.log(err))
 
 
     // todoList.push(todo);
-    console.log("generated");
     // textarea.value = '';
     // updateUI();
 
