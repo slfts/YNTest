@@ -1,14 +1,17 @@
 import csv from "jquery-csv";
 import nspell from "nspell";
 
-const en_aff = await (await fetch("data/dicts/en_US.aff")).text();
-const en_dic = await (await fetch("data/dicts/en_US.dic")).text();
-const es_aff = await (await fetch("data/dicts/es_ES.aff")).text();
-const es_dic = await (await fetch("data/dicts/es_ES.dic")).text();
+const en_US_aff = await (await fetch("data/dicts/en_US.aff")).text();
+const en_US_dic = await (await fetch("data/dicts/en_US.dic")).text();
+const en_GB_aff = await (await fetch("data/dicts/en_GB.aff")).text();
+const en_GB_dic = await (await fetch("data/dicts/en_GB.dic")).text();
+const es_aff = await (await fetch("data/dicts/es_ANY.aff")).text();
+const es_dic = await (await fetch("data/dicts/es_ANY.dic")).text();
 const fr_aff = await (await fetch("data/dicts/fr.aff")).text();
 const fr_dic = await (await fetch("data/dicts/fr.dic")).text();
 
-const EnglishDict = nspell(en_aff, en_dic);
+const EnglishUSDict = nspell(en_US_aff, en_US_dic);
+const EnglishGBDict = nspell(en_GB_aff, en_GB_dic);
 const SpanishDict = nspell(es_aff, es_dic);
 const FrenchDict = nspell(fr_aff, fr_dic);
 
@@ -19,12 +22,24 @@ const todoContainer = document.querySelector('.todoContainer');
 
 let testWords = [];
 
-generateButton.addEventListener('click', generate);
+generateButton.addEventListener('click', accessCSVAndGenerate);
 
 function getRandomInt(min, max) {
     min = Math.ceil(min);
     max = Math.floor(max);
     return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function testFrequencyListItemsInDict(frequencyList){
+    let exists = true;
+    for (let x=0;x<frequencyList.length;x++){
+        let test = FrenchDict.correct(frequencyList[x].ngram);
+        if (!test){
+            exists = false;
+            console.log('BREAKING ON: ' + frequencyList[x].ngram);
+        }
+    }
+    console.log('CHECK IS: ' + exists)
 }
 
 function getUniqueRandoms(count, min, max){
@@ -38,9 +53,9 @@ function getUniqueRandoms(count, min, max){
     return Array.from(uniqueNumbers);
 }
 
-function generate() {
-    let size = 5;
-    let language = "Spanish";
+function accessCSVAndGenerate() {
+    let size = 6;
+    let language = "French";
     let lowerBound = 0;
     let upperBound = 2000;
 
@@ -55,17 +70,13 @@ function generate() {
             for (let x=0; x < size; x++){
                 testWords[x] = frequencyList[PNWIndexes[x]].ngram;
             }
-            console.log(testWords);
-            console.log(testWords[0] + ": " + SpanishDict.correct(testWords[0]));
+            generateYesNoTest();
             })
         .catch(err => console.log(err))
+}
 
-
-    // todoList.push(todo);
-    // textarea.value = '';
-    // updateUI();
-
-    // alert("TEST");
+function generateYesNoTest(){
+    console.log(testWords);
 }
 
 function updateUI(){
