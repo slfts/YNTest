@@ -1,6 +1,4 @@
 *{
-    margin: 8px;
-    padding: 0px;
     box-sizing: border-box;
 }
 
@@ -34,6 +32,8 @@ body {
     gap: 14px;
     padding: 18 px;
     min-height: 100vh;
+    margin-left: 10%;
+    margin-right: 10%;
 }
 
 h1{
@@ -44,48 +44,76 @@ form{
     display: flex;
     flex-direction: column;
     gap: 14px;
-    width: 100%;
+    width: 70%;
     max-width: 800px;
     margin: 0 auto;
+    font-size: small;
 }
 
-form button{
+.generateButton{
     padding: 8px;
     cursor: pointer;
+    text-align: center;
 }
 
-.todo, 
-.todoContainer{
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+.quizTable{
+    width: 100%;
     padding: 18px;
+    text-align: center;
+    border-collapse: separate;
+    table-layout: fixed;
 }
 
-.todo{
-    padding: 14px;
-    border: 1px solid lightblue;
-    border-radius: 4px;
-
+.quizQuestionCell{
+    padding: 6px;
 }
 
-.iconButton {
-    background: transparent;
-    border: none;
-    outline: none;
-    cursor: pointer;
-    padding: 0 7px;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1/1;
+.quizRow{
+    display: flex;
+    align-items: center;
 }
 
-.iconButton:hover{
-    background-color:lightblue;
+.quizWord{
+    padding-left: 30%;
+    font-weight: bold;
+    text-align: center;
 }
 
 .buttonContainer{
     display: flex;
     gap: 6px;
     margin-left: auto;
+    padding-right: 5%;
 }
+
+.iconButtonFalse,
+.iconButtonTrue {
+    background: transparent;
+    border: transparent;
+    outline: none;
+    cursor: pointer;
+    padding: 0 1px;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1/1;
+}
+
+.iconButtonTrue{
+    color: rgb(17, 183, 0);
+    font-size: 2em;
+}
+
+.iconButtonFalse{
+    font-size: 2em;
+    color: rgb(196, 0, 0);
+}
+
+.iconButtonTrue:hover i{
+    /* color: rgb(25, 229, 3); */
+    color: rgb(17, 183, 0);
+}
+
+.iconButtonFalse:hover i{
+    color: rgb(255, 0, 0);
+}
+

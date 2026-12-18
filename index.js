@@ -15,12 +15,10 @@ const EnglishGBDict = nspell(en_GB_aff, en_GB_dic);
 const SpanishDict = nspell(es_aff, es_dic);
 const FrenchDict = nspell(fr_aff, fr_dic);
 
-
 const generateButton = document.getElementById('generateButton');
-const todoContainer = document.querySelector('.todoContainer');
+const quizContainer = document.querySelector('.quizContainer');
 
-
-let testWords = [];
+let quizWords = [];
 
 generateButton.addEventListener('click', accessCSVAndGenerate);
 
@@ -68,34 +66,36 @@ function accessCSVAndGenerate() {
             let frequencyList = csv.toObjects(csvText);
             PNWIndexes = getUniqueRandoms(size, lowerBound, upperBound-1);
             for (let x=0; x < size; x++){
-                testWords[x] = frequencyList[PNWIndexes[x]].ngram;
+                quizWords[x] = frequencyList[PNWIndexes[x]].ngram;
             }
-            generateYesNoTest();
+            generatePNWs();
             })
         .catch(err => console.log(err))
 }
 
-function generateYesNoTest(){
-    console.log(testWords);
+function generatePNWs(){
+    console.log(quizWords);
+    
+    // updateUI();
 }
 
 function updateUI(){
     let newInnerHTML = '';
 
-    todoList.forEach((todoElement, todoIndex) => {
+    quizWords.forEach((word, index) => {
         newInnerHTML += `
-        <div class="todo">
-                <p>${todoElement}</p>
+        <div class="">
+                <p></p>
                 <div class="buttonContainer">
-                    <button class="iconButton" onclick="editTodo(${todoIndex})">
+                    <button class="iconButton">
                         <i class="fa-solid fa-pen-to-square"></i> 
                     </button>
-                    <button class="iconButton" onclick="deleteTodo(${todoIndex})">
+                    <button class="iconButton">
                         <i class="fa-solid fa-trash-can"></i>
                     </button>
                 </div>
             </div>
         `
     })
-    todoContainer.innerHTML = newInnerHTML;
+    quizContainer.innerHTML = newInnerHTML;
 }
