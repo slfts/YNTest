@@ -54,6 +54,7 @@ form{
     padding: 8px;
     cursor: pointer;
     text-align: center;
+    align-items: center;
 }
 
 .quizTable{

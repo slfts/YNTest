@@ -13,28 +13,30 @@
 </head>
 <body>
     <h1>Yes/No Test Generator</h1>
-    <form onsubmit="return false">
-        <label for="languageSelect">Select language:</label>
-        <select class="languageSelect" id="languageSelect">
-            <option value="English">English</option>
-            <option value="Spanish">Spanish</option>
-            <option value="French">French</option>
-        </select>
-        <label for="sizeSelect">Select number of questions:</label>
-        <select class="sizeSelect" id="sizeSelect">
-            <option value="30">30 Questions</option>
-            <option value="90">90 Questions</option>
-            <option value="150">150 Questions</option>
-        </select>
-        <label for="languageSelect">Select frequency of words (difficulty):</label>
-        <select class="rangeSelect" id="rangeSelect">
-            <option value="1KLevel">Top 1k Words (Easy)</option>
-            <option value="2KLevel">Top 1-2k Words (Medium)</option>
-            <option value="3kLevel">Top 2-3k Words (Hard)</option>
-            <option value="top5k">Top 0-5k Words (Hard)</option>
-            <option value="top5k">Top 5-8k Words (Very Hard)</option>
-        </select>
-        <button id="generateButton" class="generateButton"><p>Generate</p></button>
+    <form id="quizParametersForm">
+        <fieldset>
+            <label for="languageSelect">Select language:</label>
+            <select class="languageSelect" id="languageSelect" name="languageSelect">
+                <option value="English">English</option>
+                <option value="Spanish">Spanish</option>
+                <option value="French">French</option>
+            </select> <br>
+            <label for="sizeSelect">Select number of questions:</label>
+            <select class="sizeSelect" id="sizeSelect" name="sizeSelect">
+                <option value=30>30 Questions</option>
+                <option value=90>90 Questions</option>
+                <option value=150>150 Questions</option>
+            </select> <br>
+            <label for="rangeSelect">Select frequency of words (difficulty):</label>
+            <select class="rangeSelect" id="rangeSelect" name="rangeSelect">
+                <option value="0-1">Top 1k Words (Easy)</option>
+                <option value="1-2">Top 1-2k Words (Medium)</option>
+                <option value="2-3">Top 2-3k Words (Hard)</option>
+                <option value="0-8">Top 0-8k Words (Hard)</option>
+                <option value="5-8">Top 5-8k Words (Very Hard)</option>
+            </select><br>
+            <input class="generateButton" type="submit" value="Generate">
+        </fieldset>
     </form>
     <section>
         <div class="quizContainer">
