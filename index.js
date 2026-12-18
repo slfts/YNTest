@@ -19,15 +19,16 @@ const quizParametersForm = document.getElementById('quizParametersForm');
 const quizContainer = document.querySelector('.quizContainer');
 
 let quizWords = [];
+let language, size, upperBound, lowerBound;
 quizParametersForm.addEventListener('submit', (event) =>
 {
     event.preventDefault();
     const input = new FormData(quizParametersForm);
-    const language = input.get('languageSelect');
-    const size = input.get('sizeSelect');
+    language = input.get('languageSelect');
+    size = input.get('sizeSelect');
     const range = input.get('rangeSelect');
-    let lowerBound=0;
-    let upperBound=0;
+    lowerBound=0;
+    upperBound=0;
     switch (range){
         case "0-1":
             lowerBound = 0;
@@ -84,6 +85,7 @@ function accessCSVAndGenerateWords(language, size, upperBound, lowerBound) {
             for (let x=0; x < size; x++){
                 quizWords[x] = frequencyList[wordIndexes[x]].ngram;
             }
+            createPNW(frequencyList[wordIndexes[0]].ngram, 1);
             // generatePNWs();
             })
         .catch(err => console.log(err))
@@ -96,15 +98,7 @@ function generatePNWs(){
     console.log(PNWIndexes)
     for (let a=0;a<PNWCount;a++){ // iterate through all PNW indexes (words in array to be changed)
         let PNW = quizWords[PNWIndexes[a]];
-        for (let b=0;b<PNW.length;b++){ // iterate through chars of word to be changed
-            let changeCount = getRandomInt(1,3); // decide whether to change 1 or 2 characters (weighted towards 1)
-            if (changeCount < 3) { // change 1 char
-                
-            } else{ // change 2 chars
-
-            }
-        }
-        quizWords[PNWIndexes[a]];
+        createPNW(PNW);
     }
     console.log(quizWords);
     // updateUI();
@@ -112,7 +106,9 @@ function generatePNWs(){
 
 function swapCharacter(character){ //if vowel, change to other vowel, if consonant change to other consonant, if else (accented) return 0.
     let vowelCodeList = [97, 101, 105, 111, 117];
-    let consonantCodeList = [98,99,100,102,103,104,106,107,108,109,110,112,113,114,115,116,118,119,121] // minus x and z
+    let consonantCodeList = [98,99,100,102,103,104,106,107,108,109,110,112,114,115,116,118,119,121] // minus q, x and z
+
+    // let plosiveConsonantsCodeList = 
     if (character.charCodeAt(0) == 97 || character.charCodeAt(0) == 101 || character.charCodeAt(0) == 105 || character.charCodeAt(0) == 111 || character.charCodeAt(0) == 117){
         for (let x=0;x<vowelCodeList.length;x++){ // remove passed character from vowel list
             if (vowelCodeList[x] == character.charCodeAt(0)){
@@ -131,6 +127,50 @@ function swapCharacter(character){ //if vowel, change to other vowel, if consona
         return String.fromCharCode(consonantCodeList[randomIndex]);
     } else{
         return 0;
+    }
+}
+
+function createPNW(word, recurseTimes){
+    console.log('word is: ' + word);
+    let scrambledIndexes = getUniqueRandoms(word.length, 0, word.length-1); // scramble indexes of word to randomise which char is changed
+    let changeCount = getRandomInt(1,3); // decide whether to change 1 or 2 characters (weighted towards 1)
+    for (let b=0;b<scrambledIndexes.length;b++){ // iterate through scrambled indexes of word to be changed
+        let newWord = word.split('');
+        if (swapCharacter(newWord[scrambledIndexes[b]]) == 0){ // if current char is accented, skip to next one
+            continue;
+        }
+        newWord[scrambledIndexes[b]] = swapCharacter(newWord[scrambledIndexes[b]]);
+        newWord = newWord.join('');
+        if (!checkDict(newWord)){ // word does not exist in dictionary, thus PNW creation is successful so break loop.
+            word = newWord;
+            break;
+        } else{ // word still exists, so iterate and try again.
+            console.log("word still exists, reset loop...");
+            if (b == scrambledIndexes.length-1){ // base case, if end of word reached reset indexes/pointer and try again
+                scrambledIndexes = getUniqueRandoms(word.length, 0, word.length-1);
+                b = 0;
+            }
+        }
+    }
+    console.log("!!!!!!final word is: " + word);
+    recurseTimes--;
+    if (recurseTimes > 0){
+        createPNW(word, recurseTimes)
+    } else{
+        return word;
+    }
+}
+
+function checkDict(word){
+    switch (language){
+        case "English":
+            return EnglishUSDict.correct(word)||EnglishGBDict.correct(word);
+        case "Spanish":
+            return SpanishDict.correct(word);
+        case "French":
+            return FrenchDict.correct(word);
+        default:
+            return false;
     }
 }
 
