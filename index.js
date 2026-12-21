@@ -85,8 +85,7 @@ function accessCSVAndGenerateWords(language, size, upperBound, lowerBound) {
             for (let x=0; x < size; x++){
                 quizWords[x] = frequencyList[wordIndexes[x]].ngram;
             }
-            createPNW(frequencyList[wordIndexes[0]].ngram, 1);
-            // generatePNWs();
+            generatePNWs();
             })
         .catch(err => console.log(err))
 }
@@ -95,30 +94,45 @@ function generatePNWs(){
     let PNWPercentage = Math.random() * (0.4 - 0.2) + 0.2;
     let PNWCount = Math.ceil(quizWords.length*PNWPercentage);
     let PNWIndexes = getUniqueRandoms(PNWCount, 0, quizWords.length-1)
-    console.log(PNWIndexes)
     for (let a=0;a<PNWCount;a++){ // iterate through all PNW indexes (words in array to be changed)
         let PNW = quizWords[PNWIndexes[a]];
-        createPNW(PNW);
+        quizWords[PNWIndexes[a]] = createPNW(PNW, 1);
     }
     console.log(quizWords);
     // updateUI();
 }
 
-function swapCharacter(character){ //if vowel, change to other vowel, if consonant change to other consonant, if else (accented) return 0.
-    let vowelCodeList = [97, 101, 105, 111, 117];
-    let consonantCodeList = [98,99,100,102,103,104,106,107,108,109,110,112,114,115,116,118,119,121] // minus q, x and z
-
-    // let plosiveConsonantsCodeList = 
-    if (character.charCodeAt(0) == 97 || character.charCodeAt(0) == 101 || character.charCodeAt(0) == 105 || character.charCodeAt(0) == 111 || character.charCodeAt(0) == 117){
+function swapCharacter(wordArray, index){ //if vowel, change to other vowel, if consonant change to other consonant, if else (accented) return 0.
+    let checkAdjacents = false;
+    let character = wordArray[index];
+    let vowelCodeList = [97, 105, 117, 101, 111]; // a, i, u, o, e
+    let consonantCodeList = [98,99,100,103,107,112,116,102,104,106,108,109,110,114,115,118,119,121] // plosives at front minus q, x and z
+    let plosiveConsonantCodeList = [98,99,100,103,107,112,116] // b, c, d, g, k, p, t (minus q and x)
+    //remove w if no the first letter:
+    if (index != 0){
+        consonantCodeList.splice(16, 1);
+    }
+    if (character.charCodeAt(0) == 97 || character.charCodeAt(0) == 101 || character.charCodeAt(0) == 105 || character.charCodeAt(0) == 111 || character.charCodeAt(0) == 117){        
         for (let x=0;x<vowelCodeList.length;x++){ // remove passed character from vowel list
-            if (vowelCodeList[x] == character.charCodeAt(0)){
+            if ((x<3) && (wordArray[index-1]?.charCodeAt(0) == vowelCodeList[x] || wordArray[index+1]?.charCodeAt(0) == vowelCodeList[x])){
+                vowelCodeList.splice(x,1) // if adjacents are u, a, or i remove them from list to prevent aa, ii, uu sequences.
+                x--;
+            } else if (vowelCodeList[x] == character.charCodeAt(0)){
                 vowelCodeList.splice(x,1)
+                x--;
             }
         }
         let randomIndex = getRandomInt(0, vowelCodeList.length-1); //find random vowel from changed list.
         return String.fromCharCode(vowelCodeList[randomIndex]);
-    } else if (character.charCodeAt(0) > 97 && character.charCodeAt(0) < 123){ // consonants
-        for (let x=0;x<consonantCodeList.length;x++){
+    } 
+    else if (character.charCodeAt(0) > 97 && character.charCodeAt(0) < 123){ // consonants
+        for (let x=0;x<plosiveConsonantCodeList.length;x++){
+            if (wordArray[index-1]?.charCodeAt(0) == plosiveConsonantCodeList[x] || wordArray[index+1]?.charCodeAt(0) == plosiveConsonantCodeList[x]){
+                consonantCodeList.splice(0,7)
+                break;
+            }
+        }
+        for (let x=0;x<consonantCodeList.length;x++){ // remove passed char from consonant list
             if (consonantCodeList[x] == character.charCodeAt(0)){
                 consonantCodeList.splice(x,1)
             }
@@ -136,10 +150,10 @@ function createPNW(word, recurseTimes){
     let changeCount = getRandomInt(1,3); // decide whether to change 1 or 2 characters (weighted towards 1)
     for (let b=0;b<scrambledIndexes.length;b++){ // iterate through scrambled indexes of word to be changed
         let newWord = word.split('');
-        if (swapCharacter(newWord[scrambledIndexes[b]]) == 0){ // if current char is accented, skip to next one
+        if (swapCharacter(newWord, scrambledIndexes[b]) == 0){ // if current char is accented, skip to next one
             continue;
         }
-        newWord[scrambledIndexes[b]] = swapCharacter(newWord[scrambledIndexes[b]]);
+        newWord[scrambledIndexes[b]] = swapCharacter(newWord, scrambledIndexes[b]);
         newWord = newWord.join('');
         if (!checkDict(newWord)){ // word does not exist in dictionary, thus PNW creation is successful so break loop.
             word = newWord;
