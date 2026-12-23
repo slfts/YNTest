@@ -49,6 +49,10 @@ form{
     margin: 0 auto;
     font-size: small;
 }
+fieldset{
+    
+    border: none;
+}
 
 .generateButton{
     padding: 8px;
@@ -110,8 +114,7 @@ form{
 }
 
 .iconButtonTrue:hover i{
-    /* color: rgb(25, 229, 3); */
-    color: rgb(17, 183, 0);
+    color: rgb(25, 229, 3);
 }
 
 .iconButtonFalse:hover i{

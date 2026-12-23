@@ -16,9 +16,12 @@ const SpanishDict = nspell(es_aff, es_dic);
 const FrenchDict = nspell(fr_aff, fr_dic);
 
 const quizParametersForm = document.getElementById('quizParametersForm');
+const quizTable = document.querySelector('.quizTable');
 const quizContainer = document.querySelector('.quizContainer');
 
 let quizWords = [];
+let quizAnswers = [];
+let quizInput = [];
 let language, size, upperBound, lowerBound;
 quizParametersForm.addEventListener('submit', (event) =>
 {
@@ -85,69 +88,32 @@ function accessCSVAndGenerateWords(language, size, upperBound, lowerBound) {
             for (let x=0; x < size; x++){
                 quizWords[x] = frequencyList[wordIndexes[x]].ngram;
             }
+            // testFrequencyListItemsInDict(frequencyList);
             generatePNWs();
             })
         .catch(err => console.log(err))
 }
 
 function generatePNWs(){
-    let PNWPercentage = Math.random() * (0.4 - 0.2) + 0.2;
+    let PNWPercentage = Math.random() * (0.4 - 0.25) + 0.25;
     let PNWCount = Math.ceil(quizWords.length*PNWPercentage);
     let PNWIndexes = getUniqueRandoms(PNWCount, 0, quizWords.length-1)
+    quizAnswers = Array.from({ length: size }, () => (true));
+    quizInput = Array.from({ length: size }, () => (0));
+    let changeCount = getRandomInt(1,3); // decide whether to change 1 or 2 characters (weighted towards 1)
     for (let a=0;a<PNWCount;a++){ // iterate through all PNW indexes (words in array to be changed)
         let PNW = quizWords[PNWIndexes[a]];
         quizWords[PNWIndexes[a]] = createPNW(PNW, 1);
+        quizAnswers[PNWIndexes[a]] = false;
     }
     console.log(quizWords);
-    // updateUI();
-}
-
-function swapCharacter(wordArray, index){ //if vowel, change to other vowel, if consonant change to other consonant, if else (accented) return 0.
-    let checkAdjacents = false;
-    let character = wordArray[index];
-    let vowelCodeList = [97, 105, 117, 101, 111]; // a, i, u, o, e
-    let consonantCodeList = [98,99,100,103,107,112,116,102,104,106,108,109,110,114,115,118,119,121] // plosives at front minus q, x and z
-    let plosiveConsonantCodeList = [98,99,100,103,107,112,116] // b, c, d, g, k, p, t (minus q and x)
-    //remove w if no the first letter:
-    if (index != 0){
-        consonantCodeList.splice(16, 1);
-    }
-    if (character.charCodeAt(0) == 97 || character.charCodeAt(0) == 101 || character.charCodeAt(0) == 105 || character.charCodeAt(0) == 111 || character.charCodeAt(0) == 117){        
-        for (let x=0;x<vowelCodeList.length;x++){ // remove passed character from vowel list
-            if ((x<3) && (wordArray[index-1]?.charCodeAt(0) == vowelCodeList[x] || wordArray[index+1]?.charCodeAt(0) == vowelCodeList[x])){
-                vowelCodeList.splice(x,1) // if adjacents are u, a, or i remove them from list to prevent aa, ii, uu sequences.
-                x--;
-            } else if (vowelCodeList[x] == character.charCodeAt(0)){
-                vowelCodeList.splice(x,1)
-                x--;
-            }
-        }
-        let randomIndex = getRandomInt(0, vowelCodeList.length-1); //find random vowel from changed list.
-        return String.fromCharCode(vowelCodeList[randomIndex]);
-    } 
-    else if (character.charCodeAt(0) > 97 && character.charCodeAt(0) < 123){ // consonants
-        for (let x=0;x<plosiveConsonantCodeList.length;x++){
-            if (wordArray[index-1]?.charCodeAt(0) == plosiveConsonantCodeList[x] || wordArray[index+1]?.charCodeAt(0) == plosiveConsonantCodeList[x]){
-                consonantCodeList.splice(0,7)
-                break;
-            }
-        }
-        for (let x=0;x<consonantCodeList.length;x++){ // remove passed char from consonant list
-            if (consonantCodeList[x] == character.charCodeAt(0)){
-                consonantCodeList.splice(x,1)
-            }
-        }
-        let randomIndex = getRandomInt(0, consonantCodeList.length-1);
-        return String.fromCharCode(consonantCodeList[randomIndex]);
-    } else{
-        return 0;
-    }
+    console.log(quizAnswers);
+    updateUI();
 }
 
 function createPNW(word, recurseTimes){
     console.log('word is: ' + word);
     let scrambledIndexes = getUniqueRandoms(word.length, 0, word.length-1); // scramble indexes of word to randomise which char is changed
-    let changeCount = getRandomInt(1,3); // decide whether to change 1 or 2 characters (weighted towards 1)
     for (let b=0;b<scrambledIndexes.length;b++){ // iterate through scrambled indexes of word to be changed
         let newWord = word.split('');
         if (swapCharacter(newWord, scrambledIndexes[b]) == 0){ // if current char is accented, skip to next one
@@ -175,6 +141,48 @@ function createPNW(word, recurseTimes){
     }
 }
 
+function swapCharacter(wordArray, index){ //if vowel, change to other vowel, if consonant change to other consonant, if else (accented) return 0.
+    let checkAdjacents = false;
+    let character = wordArray[index];
+    let vowelCodeList = [97, 105, 117, 101, 111]; // a, i, u, o, e
+    let consonantCodeList = [98,99,100,103,106,107,112,116,102,104,108,109,110,114,115,118,119,121] // j and plosives at front minus q, x and z
+    let notAdjacentConsonantCodeList = [98,99,100,103,106,107,112,116] // b, c, d, g, j, k, p, t (minus q and x)
+    //remove w if no the first letter:
+    if (index != 0){
+        consonantCodeList.splice(16, 1);
+    }
+    if (character.charCodeAt(0) == 97 || character.charCodeAt(0) == 101 || character.charCodeAt(0) == 105 || character.charCodeAt(0) == 111 || character.charCodeAt(0) == 117){        
+        for (let x=0;x<vowelCodeList.length;x++){ // remove passed character from vowel list
+            if ((x<3) && (wordArray[index-1]?.charCodeAt(0) == vowelCodeList[x] || wordArray[index+1]?.charCodeAt(0) == vowelCodeList[x])){
+                vowelCodeList.splice(x,1) // if adjacents are u, a, or i remove them from list to prevent aa, ii, uu sequences.
+                x--;
+            } else if (vowelCodeList[x] == character.charCodeAt(0)){
+                vowelCodeList.splice(x,1)
+                x--;
+            }
+        }
+        let randomIndex = getRandomInt(0, vowelCodeList.length-1); //find random vowel from changed list.
+        return String.fromCharCode(vowelCodeList[randomIndex]);
+    } 
+    else if (character.charCodeAt(0) > 97 && character.charCodeAt(0) < 123){ // consonants
+        for (let x=0;x<notAdjacentConsonantCodeList.length;x++){
+            if (wordArray[index-1]?.charCodeAt(0) == notAdjacentConsonantCodeList[x] || wordArray[index+1]?.charCodeAt(0) == notAdjacentConsonantCodeList[x]){
+                consonantCodeList.splice(0,8) // if either adjacent is in the blacklist, remove from pool of consonants
+                break;
+            }
+        }
+        for (let x=0;x<consonantCodeList.length;x++){ // remove passed char from consonant list
+            if (consonantCodeList[x] == character.charCodeAt(0)){
+                consonantCodeList.splice(x,1)
+            }
+        }
+        let randomIndex = getRandomInt(0, consonantCodeList.length-1);
+        return String.fromCharCode(consonantCodeList[randomIndex]);
+    } else{
+        return 0;
+    }
+}
+
 function checkDict(word){
     switch (language){
         case "English":
@@ -190,29 +198,46 @@ function checkDict(word){
 
 function updateUI(){
     let newInnerHTML = '';
-
-    quizWords.forEach((word, index) => {
-        newInnerHTML += `
-        <div class="">
-                <p></p>
-                <div class="buttonContainer">
-                    <button class="iconButton">
-                        <i class="fa-solid fa-pen-to-square"></i> 
-                    </button>
-                    <button class="iconButton">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                </div>
-            </div>
-        `
-    })
-    quizContainer.innerHTML = newInnerHTML;
+    let count = 0;
+    for (let x=0;x<size/3;x++){
+        newInnerHTML += `<tr>`;
+        for (let x=0;x<3;x++){
+            newInnerHTML += `
+            <td class="quizQuestionCell">
+                    <div class="quizRow">
+                        <p class="quizWord">${quizWords[count]}</p>
+                        <div class="buttonContainer">
+                            <button class="iconButtonTrue" onclick="inputAnswer(true, ${count})">
+                                <i class="fa-regular fa-circle-check"></i>
+                            </button>
+                            <button class="iconButtonFalse" onclick="inputAnswer(false, ${count})">
+                                <i class="fa-regular fa-circle-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+            </td>`
+            count++;
+        }
+        newInnerHTML += `</tr>`;
+    }
+    quizTable.innerHTML = newInnerHTML;
+    // newInnerHTML = `
+    // <button class="checkButton">
+    //     Check
+    // </button>`
+    // quizContainer.innerHTML += newInnerHTML;
 }
+
+function inputAnswer(answer, index){
+    quizInput[index] = answer;
+    console.log(quizInput);
+}
+window.inputAnswer = inputAnswer;
 
 function testFrequencyListItemsInDict(frequencyList){
     let exists = true;
     for (let x=0;x<frequencyList.length;x++){
-        let test = FrenchDict.correct(frequencyList[x].ngram);
+        let test = checkDict(frequencyList[x].ngram);
         if (!test){
             exists = false;
             console.log('BREAKING ON: ' + frequencyList[x].ngram);
