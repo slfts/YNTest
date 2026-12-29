@@ -50,7 +50,7 @@ form{
     font-size: small;
 }
 fieldset{
-    
+
     border: none;
 }
 
@@ -59,6 +59,11 @@ fieldset{
     cursor: pointer;
     text-align: center;
     align-items: center;
+}
+
+.quizCheckContainer{
+    display: flex;
+    justify-content: center;
 }
 
 .quizTable{

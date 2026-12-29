@@ -17,7 +17,7 @@ const FrenchDict = nspell(fr_aff, fr_dic);
 
 const quizParametersForm = document.getElementById('quizParametersForm');
 const quizTable = document.querySelector('.quizTable');
-const quizContainer = document.querySelector('.quizContainer');
+const quizCheckContainer = document.querySelector('.quizCheckContainer');
 
 let quizWords = [];
 let quizAnswers = [];
@@ -95,15 +95,21 @@ function accessCSVAndGenerateWords(language, size, upperBound, lowerBound) {
 }
 
 function generatePNWs(){
-    let PNWPercentage = Math.random() * (0.4 - 0.25) + 0.25;
+    let PNWPercentage = Math.random() * (0.4 - 0.25) + 0.25; // percentage of words that are fake is between 0.40 and 0.25
     let PNWCount = Math.ceil(quizWords.length*PNWPercentage);
     let PNWIndexes = getUniqueRandoms(PNWCount, 0, quizWords.length-1)
-    quizAnswers = Array.from({ length: size }, () => (true));
-    quizInput = Array.from({ length: size }, () => (0));
+
+    quizAnswers = Array.from({ length: size }, () => (true)); // set all vals to true
+    quizInput = Array.from({ length: size }, () => (false)); // set all vals to false (if question unanswered, assume false)
+
     let changeCount = getRandomInt(1,3); // decide whether to change 1 or 2 characters (weighted towards 1)
     for (let a=0;a<PNWCount;a++){ // iterate through all PNW indexes (words in array to be changed)
         let PNW = quizWords[PNWIndexes[a]];
-        quizWords[PNWIndexes[a]] = createPNW(PNW, 1);
+        if (PNW.length < 7){
+            quizWords[PNWIndexes[a]] = createPNW(PNW, 1);
+        } else {
+            quizWords[PNWIndexes[a]] = createPNW(PNW, 2);
+        }
         quizAnswers[PNWIndexes[a]] = false;
     }
     console.log(quizWords);
@@ -112,6 +118,9 @@ function generatePNWs(){
 }
 
 function createPNW(word, recurseTimes){
+    if (recurseTimes == 0){ //base case
+        return word;
+    }
     console.log('word is: ' + word);
     let scrambledIndexes = getUniqueRandoms(word.length, 0, word.length-1); // scramble indexes of word to randomise which char is changed
     for (let b=0;b<scrambledIndexes.length;b++){ // iterate through scrambled indexes of word to be changed
@@ -128,17 +137,12 @@ function createPNW(word, recurseTimes){
             console.log("word still exists, reset loop...");
             if (b == scrambledIndexes.length-1){ // base case, if end of word reached reset indexes/pointer and try again
                 scrambledIndexes = getUniqueRandoms(word.length, 0, word.length-1);
-                b = 0;
+                b = -1;
             }
         }
     }
     console.log("!!!!!!final word is: " + word);
-    recurseTimes--;
-    if (recurseTimes > 0){
-        createPNW(word, recurseTimes)
-    } else{
-        return word;
-    }
+    return createPNW(word, recurseTimes-1);
 }
 
 function swapCharacter(wordArray, index){ //if vowel, change to other vowel, if consonant change to other consonant, if else (accented) return 0.
@@ -221,11 +225,11 @@ function updateUI(){
         newInnerHTML += `</tr>`;
     }
     quizTable.innerHTML = newInnerHTML;
-    // newInnerHTML = `
-    // <button class="checkButton">
-    //     Check
-    // </button>`
-    // quizContainer.innerHTML += newInnerHTML;
+    quizCheckContainer.innerHTML = `
+    <button class="checkButton" onclick="checkAnswers()">
+        <p>Check</p>
+    </button>`;
+    
 }
 
 function inputAnswer(answer, index){
@@ -233,6 +237,34 @@ function inputAnswer(answer, index){
     console.log(quizInput);
 }
 window.inputAnswer = inputAnswer;
+
+function checkAnswers(){
+    let quizResults = []; // true if answer correct
+    let RYCount = 0; // real word marked as true (correct)
+    let INCount = 0; // imaginary word marked as false (correct)
+    let IYCount = 0; // imaginary word marked as true (incorrect)
+    let RNCount = 0; // real word marked as false (incorrect)
+    let numberCorrect = 0;
+    for (let x=0;x<quizAnswers.length;x++){
+        if (quizInput[x] == true && quizAnswers[x] == true){ // CORRECT: RY case, real word marked as real
+            RYCount++;
+            numberCorrect++;
+            quizResults[x] = true;
+        } else if(quizInput[x] == false && quizAnswers[x] == false){ // CORRECT: IN case, fake word marked as fake
+            INCount++;
+            numberCorrect++;
+            quizResults[x] = true;
+        }else if (quizInput[x] == true && quizAnswers[x] == false){ // INCORRECT: IY (false alarm) case, fake word marked as real
+            IYCount++;
+            quizResults[x] = false;
+        } else if (quizInput[x] == false && quizAnswers[x] == true){ // INCORRECT: RN case, real word marked as fake
+            RNCount++;
+            quizResults[x] = false;
+        }
+    }
+    alert("RESULT: " + numberCorrect + "/" + quizAnswers.length)
+}
+window.checkAnswers = checkAnswers;
 
 function testFrequencyListItemsInDict(frequencyList){
     let exists = true;
